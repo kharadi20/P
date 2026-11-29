@@ -1,0 +1,163 @@
+# Experiment 3: Create Hello World Web Application Using Google App Engine (Java)
+
+## 3.1 Aim
+To install Google Cloud SDK with the App Engine Java component, create a Hello World Java servlet web application in Eclipse, run it on the local development server, and deploy it to Google App Engine.
+
+## 3.2 Procedure
+
+### 1. Install Java
+
+```bash
+sudo apt update
+sudo apt install openjdk-17-jdk -y
+java -version
+```
+
+### 2. Install Google Cloud SDK
+
+Download the SDK from:
+
+https://cloud.google.com/sdk/docs/install
+
+Extract the downloaded archive:
+
+```bash
+tar -xf google-cloud-cli-linux-x86_64.tar.gz
+cd google-cloud-sdk
+./install.sh
+```
+
+Restart terminal and verify:
+
+```bash
+gcloud --version
+```
+
+### 3. Initialize Google Cloud SDK
+
+```bash
+gcloud init
+```
+
+Login using your Google account and select or create a Google Cloud project.
+
+Install App Engine Java component:
+
+```bash
+gcloud components install app-engine-java
+```
+
+### 4. Create Java Web Application in Eclipse
+
+1. Open Eclipse.
+2. Select **File → New → Dynamic Web Project**.
+3. Project Name: `HelloWorldApp`.
+4. Select an available server/runtime or configure a compatible servlet container.
+5. Click **Finish**.
+
+### 5. Create Servlet
+
+**File Name:** `HelloWorldServlet.java`
+
+Location: `src/main/java/com/example/`
+
+```java
+package com.example;
+
+import java.io.IOException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+@WebServlet("/")
+public class HelloWorldServlet extends HttpServlet {
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+                         throws IOException {
+        response.setContentType("text/html");
+        response.getWriter().println("<h1>Hello World from Google App Engine!</h1>");
+    }
+}
+```
+
+### 6. Create Deployment Configuration
+
+**File Name:** `app.yaml`
+
+```yaml
+runtime: java17
+```
+
+### 7. Create Maven Configuration
+
+**File Name:** `pom.xml`
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.example</groupId>
+    <artifactId>HelloWorldApp</artifactId>
+    <version>1.0</version>
+    <packaging>war</packaging>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <version>4.0.1</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+</project>
+```
+
+### 8. Run Application Locally
+
+For the App Engine Java 17 standard runtime, use the local development server through the Maven App Engine plugin or Google Cloud CLI-supported development workflow. Build the application:
+
+```bash
+mvn clean package
+```
+
+### 9. Deploy Application
+
+Set the project:
+
+```bash
+gcloud config set project PROJECT_ID
+```
+
+Deploy:
+
+```bash
+gcloud app create
+gcloud app deploy
+```
+
+Open the deployed application:
+
+```bash
+gcloud app browse
+```
+
+## 3.3 Expected Output
+
+```text
+Hello World from Google App Engine!
+```
+
+The application should display the Hello World message in the browser.
+
+## 3.4 Result
+
+Successfully created a Hello World Java servlet application, configured Google Cloud SDK, and prepared the application for deployment on Google App Engine.

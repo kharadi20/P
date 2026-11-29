@@ -1,0 +1,232 @@
+# Experiment: Install and Configure Apache Hadoop in Single-Node Mode
+
+## Aim
+To install Apache Hadoop in pseudo-distributed mode, start HDFS and YARN services, and execute the WordCount MapReduce program.
+
+## Procedure
+
+### 1. Install Java
+
+**Commands:**
+
+```bash
+sudo apt update
+sudo apt install openjdk-11-jdk ssh rsync -y
+java -version
+```
+
+### 2. Download and Extract Hadoop
+
+**File:** `hadoop-3.4.2.tar.gz`
+
+```bash
+wget https://downloads.apache.org/hadoop/common/hadoop-3.4.2/hadoop-3.4.2.tar.gz
+tar -xzf hadoop-3.4.2.tar.gz
+sudo mv hadoop-3.4.2 /usr/local/hadoop
+```
+
+### 3. Configure Environment Variables
+
+**File:** `~/.bashrc`
+
+```bash
+nano ~/.bashrc
+```
+
+Add:
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+export HADOOP_HOME=/usr/local/hadoop
+export PATH=$PATH:$HADOOP_HOME/bin:$HADOOP_HOME/sbin
+export HADOOP_CONF_DIR=$HADOOP_HOME/etc/hadoop
+```
+
+```bash
+source ~/.bashrc
+```
+
+### 4. Configure SSH
+
+**Commands:**
+
+```bash
+ssh-keygen -t rsa -P '' -f ~/.ssh/id_rsa
+cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+ssh localhost
+exit
+```
+
+### 5. Configure Hadoop Files
+
+**File 1: `hadoop-env.sh`**
+
+```bash
+nano $HADOOP_HOME/etc/hadoop/hadoop-env.sh
+```
+
+Add:
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+```
+
+**File 2: `core-site.xml`**
+
+```bash
+nano $HADOOP_HOME/etc/hadoop/core-site.xml
+```
+
+Add inside `<configuration>`:
+
+```xml
+<property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://localhost:9000</value>
+</property>
+```
+
+**File 3: `hdfs-site.xml`**
+
+```bash
+nano $HADOOP_HOME/etc/hadoop/hdfs-site.xml
+```
+
+Add inside `<configuration>`:
+
+```xml
+<property>
+    <name>dfs.replication</name>
+    <value>1</value>
+</property>
+<property>
+    <name>dfs.namenode.name.dir</name>
+    <value>file:///home/USER/hadoopdata/namenode</value>
+</property>
+<property>
+    <name>dfs.datanode.data.dir</name>
+    <value>file:///home/USER/hadoopdata/datanode</value>
+</property>
+```
+
+Replace `USER` with your Ubuntu username.
+
+**File 4: `mapred-site.xml`**
+
+```bash
+cp $HADOOP_HOME/etc/hadoop/mapred-site.xml.template $HADOOP_HOME/etc/hadoop/mapred-site.xml
+nano $HADOOP_HOME/etc/hadoop/mapred-site.xml
+```
+
+Add inside `<configuration>`:
+
+```xml
+<property>
+    <name>mapreduce.framework.name</name>
+    <value>yarn</value>
+</property>
+```
+
+**File 5: `yarn-site.xml`**
+
+```bash
+nano $HADOOP_HOME/etc/hadoop/yarn-site.xml
+```
+
+Add inside `<configuration>`:
+
+```xml
+<property>
+    <name>yarn.nodemanager.aux-services</name>
+    <value>mapreduce_shuffle</value>
+</property>
+```
+
+### 6. Create Hadoop Directories
+
+```bash
+mkdir -p ~/hadoopdata/namenode
+mkdir -p ~/hadoopdata/datanode
+```
+
+### 7. Format NameNode and Start Services
+
+```bash
+hdfs namenode -format
+start-dfs.sh
+start-yarn.sh
+jps
+```
+
+### 8. Create Input Directory in HDFS
+
+```bash
+hdfs dfs -mkdir -p /user/$USER/input
+```
+
+### 9. Create Sample Input File
+
+**File: `input.txt`**
+
+```bash
+nano input.txt
+```
+
+Enter:
+
+```text
+Hadoop is a framework
+Hadoop processes big data
+Big data processing using Hadoop
+```
+
+Save and exit.
+
+Upload file:
+
+```bash
+hdfs dfs -put input.txt /user/$USER/input/
+hdfs dfs -ls /user/$USER/input
+```
+
+### 10. Execute WordCount Program
+
+**Program:** `WordCount`  
+**Input:** `/user/$USER/input`  
+**Output:** `/user/$USER/output`
+
+```bash
+hadoop jar $HADOOP_HOME/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.4.2.jar wordcount /user/$USER/input /user/$USER/output
+```
+
+### 11. Display Output
+
+```bash
+hdfs dfs -cat /user/$USER/output/part-r-00000
+```
+
+### 12. Stop Hadoop Services
+
+```bash
+stop-yarn.sh
+stop-dfs.sh
+```
+
+## Expected Output
+
+```text
+Big          2
+Hadoop       3
+a            1
+big          1
+data         2
+framework    1
+is           1
+processing   1
+processes    1
+using        1
+```
+
+## Result
+Successfully installed and configured Hadoop in pseudo-distributed mode and executed the WordCount MapReduce program.

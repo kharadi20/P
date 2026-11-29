@@ -1,0 +1,184 @@
+# Experiment 6: File Transfer Between Virtual Machines and Host-Guest Systems
+
+## 6.1 Aim
+To demonstrate file transfer between virtual machines and between host and guest using shared folders, clipboard, drag-and-drop, SCP over SSH, and VM migration in OpenNebula.
+
+## 6.2 Procedure
+
+### Step 1: Install VirtualBox Guest Additions
+
+Open Ubuntu Terminal:
+
+```bash
+sudo apt update
+sudo apt install build-essential dkms linux-headers-$(uname -r) -y
+```
+
+In VirtualBox menu:
+
+1. Select Devices → Insert Guest Additions CD Image.
+2. Open Terminal and execute:
+
+```bash
+sudo mkdir -p /mnt/cdrom
+sudo mount /dev/cdrom /mnt/cdrom
+sudo sh /mnt/cdrom/VBoxLinuxAdditions.run
+sudo reboot
+```
+
+### Step 2: Create Shared Folder
+
+1. Open VirtualBox.
+2. Select VM → Settings → Shared Folders.
+3. Click Add Folder.
+4. Select host folder.
+5. Enable Auto-mount and Make Permanent.
+6. Click OK.
+
+Add Ubuntu user to vboxsf group:
+
+```bash
+sudo usermod -aG vboxsf $USER
+sudo reboot
+```
+
+Access shared folder:
+
+```bash
+ls /media/
+ls /media/sf_shared
+```
+
+Copy file:
+
+```bash
+cp test.txt /media/sf_shared/
+```
+
+### Step 3: Enable Shared Clipboard and Drag-and-Drop
+
+1. Start Ubuntu VM.
+2. Open VirtualBox Devices menu.
+3. Select Shared Clipboard → Bidirectional.
+4. Select Drag and Drop → Bidirectional.
+5. Restart VM if required.
+
+### Step 4: Transfer Files Using SSH
+
+Install SSH server on destination VM:
+
+```bash
+sudo apt update
+sudo apt install openssh-server -y
+```
+
+Start SSH service:
+
+```bash
+sudo systemctl enable --now ssh
+```
+
+Find IP address:
+
+```bash
+hostname -I
+```
+
+Install SCP if required:
+
+```bash
+sudo apt install openssh-client -y
+```
+
+Transfer file from source VM:
+
+```bash
+scp test.txt username@DESTINATION_IP:/home/username/
+```
+
+Transfer folder:
+
+```bash
+scp -r myfolder username@DESTINATION_IP:/home/username/
+```
+
+Download file:
+
+```bash
+scp username@SOURCE_IP:/home/username/test.txt .
+```
+
+### Step 5: Transfer Files Between Virtual Machines
+
+On both VMs, install SSH:
+
+```bash
+sudo apt install openssh-server openssh-client -y
+```
+
+On destination VM:
+
+```bash
+sudo systemctl start ssh
+hostname -I
+```
+
+On source VM:
+
+```bash
+scp file.txt username@DESTINATION_IP:/home/username/
+```
+
+### Step 6: Migrate Virtual Machine in OpenNebula
+
+1. Open OpenNebula Sunstone dashboard.
+2. Login to the dashboard.
+3. Navigate to Virtual Machines.
+4. Select the VM to migrate.
+5. Select the Migrate option.
+6. Choose the destination host.
+7. Confirm migration.
+8. Check the VM status on the destination host.
+
+### Step 7: OpenNebula CLI Commands
+
+List virtual machines:
+
+```bash
+onevm list
+```
+
+Show VM details:
+
+```bash
+onevm show VM_ID
+```
+
+List hosts:
+
+```bash
+onehost list
+```
+
+Migrate VM:
+
+```bash
+onevm migrate VM_ID DESTINATION_HOST_ID
+```
+
+Check VM status:
+
+```bash
+onevm show VM_ID
+```
+
+## 6.3 Expected Output
+
+- Files transferred successfully through shared folders.
+- Clipboard and drag-and-drop enabled.
+- Files transferred between VMs using SCP.
+- Virtual machine migrated to the destination host in OpenNebula.
+
+## 6.4 Result
+
+Successfully demonstrated file transfer between host and guest systems, between virtual machines, and VM migration using OpenNebula.

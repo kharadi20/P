@@ -1,0 +1,106 @@
+# Experiment: Create and Launch a VM Using OpenStack Horizon
+
+## Aim
+To create a private network and router, import an image, launch a VM, attach a floating IP, configure security rules, and connect to the instance using OpenStack Horizon.
+
+## Procedure
+
+### 1. Login to Horizon
+1. Open the OpenStack Horizon URL.
+2. Enter username and password.
+3. Click **Sign In**.
+
+### 2. Create Private Network
+1. Go to **Project → Network → Networks → Create Network**.
+2. Enter Network Name: `private-network`.
+3. Enter Subnet Name: `private-subnet`.
+4. Network Address: `192.168.10.0/24`.
+5. Enable DHCP and click **Create**.
+
+### 3. Create Router
+1. Go to **Project → Network → Routers → Create Router**.
+2. Enter Name: `my-router`.
+3. Select External Network: `public`.
+4. Click **Create Router**.
+5. Open the router → **Interfaces → Add Interface**.
+6. Select `private-subnet` and click **Submit**.
+
+### 4. Import Image
+1. Go to **Project → Compute → Images → Create Image**.
+2. Enter Image Name: `Ubuntu-Image`.
+3. Select Image Source: **Image File**.
+4. Select the Ubuntu `.qcow2` image.
+5. Select Format: `QCOW2`.
+6. Click **Create Image** and wait for status **Active**.
+
+### 5. Create Key Pair
+1. Go to **Project → Compute → Key Pairs → Create Key Pair**.
+2. Enter Name: `my-keypair`.
+3. Click **Create Key Pair**.
+4. Save the downloaded `.pem` file.
+
+### 6. Configure Security Rules
+1. Go to **Project → Network → Security Groups**.
+2. Select `default` → **Manage Rules → Add Rule**.
+3. Add these inbound rules:
+
+| Rule | Protocol | Port |
+|---|---|---|
+| SSH | TCP | 22 |
+| ICMP | ICMP | All |
+| HTTP | TCP | 80 |
+
+4. Set Remote CIDR to `0.0.0.0/0` for the lab.
+5. Click **Add Rule**.
+
+### 7. Launch Instance
+1. Go to **Project → Compute → Instances → Launch Instance**.
+2. Enter Name: `Ubuntu-VM`.
+3. Select Image: `Ubuntu-Image`.
+4. Select an available Flavor, such as `m1.small`.
+5. Select Key Pair: `my-keypair`.
+6. Under **Networks**, select `private-network`.
+7. Under **Security Groups**, select `default`.
+8. Click **Launch Instance**.
+9. Wait until status becomes **Active**.
+
+### 8. Allocate Floating IP
+1. Go to **Project → Network → Floating IPs**.
+2. Click **Allocate IP to Project**.
+3. Select External Network: `public`.
+4. Click **Allocate IP**.
+
+### 9. Attach Floating IP
+1. Go to **Project → Compute → Instances**.
+2. Select `Ubuntu-VM` → **Associate Floating IP**.
+3. Select the allocated Floating IP and instance port.
+4. Click **Associate**.
+
+### 10. Connect to Instance
+
+Open terminal on your computer and run:
+
+```bash
+chmod 400 my-keypair.pem
+ssh -i my-keypair.pem ubuntu@FLOATING_IP
+```
+
+Replace `FLOATING_IP` with the allocated IP address.
+
+After connecting, verify:
+
+```bash
+whoami
+hostname
+ip addr
+```
+
+## Expected Output
+- Private network and router are created.
+- Ubuntu image is imported successfully.
+- VM instance status is Active.
+- Floating IP is attached.
+- SSH connection to the VM is successful.
+
+## Result
+Successfully created and configured a virtual machine using OpenStack Horizon and connected to it through SSH.

@@ -1,0 +1,149 @@
+# Experiment: Install GCC and Execute C Programs in Ubuntu
+
+## Aim
+To install the GNU C Compiler (GCC) in Ubuntu virtual machine and write, compile, and execute simple C programs.
+
+## Procedure
+
+### 1. Install GCC
+
+```bash
+sudo apt update
+sudo apt install gcc -y
+gcc --version
+```
+
+### 2. Create Program 1: Factorial of a Number
+
+**File Name: `fact.c`**
+
+```bash
+nano fact.c
+```
+
+**Source Code:**
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    int n, i = 1;
+    unsigned long long fact = 1;
+
+    printf("Enter a positive integer: ");
+    scanf("%d", &n);
+
+    while (i <= n) {
+        fact *= i;
+        i++;
+    }
+
+    printf("The factorial of %d is %llu\n", n, fact);
+
+    return 0;
+}
+```
+
+**Compile and Run:**
+
+```bash
+gcc -Wall -o fact fact.c
+./fact
+```
+
+### 3. Create Program 2: Even or Odd
+
+**File Name: `evenodd.c`**
+
+```bash
+nano evenodd.c
+```
+
+**Source Code:**
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    int a;
+
+    printf("Enter the number to find Even or Not: ");
+    scanf("%d", &a);
+
+    if (a % 2 == 0)
+        printf("The entered number is Even\n");
+    else
+        printf("The entered number is Odd\n");
+
+    return 0;
+}
+```
+
+**Compile and Run:**
+
+```bash
+gcc -Wall -o evenodd evenodd.c
+./evenodd
+```
+
+### 4. Create Program 3: Addition of Two Numbers
+
+**File Name: `add.c`**
+
+```bash
+nano add.c
+```
+
+**Source Code:**
+
+```c
+#include <stdio.h>
+
+int main(void)
+{
+    int a, b;
+
+    printf("Enter two numbers:\n");
+    scanf("%d %d", &a, &b);
+
+    printf("The addition of a and b: %d\n", a + b);
+
+    return 0;
+}
+```
+
+**Compile and Run:**
+
+```bash
+gcc -Wall -o add add.c
+./add
+```
+
+## Expected Output
+
+**Program 1: `fact.c`**
+
+```text
+Enter a positive integer: 5
+The factorial of 5 is 120
+```
+
+**Program 2: `evenodd.c`**
+
+```text
+Enter the number to find Even or Not: 8
+The entered number is Even
+```
+
+**Program 3: `add.c`**
+
+```text
+Enter two numbers:
+10 20
+The addition of a and b: 30
+```
+
+## Result
+Successfully installed GCC in Ubuntu and compiled and executed three C programs for factorial, even or odd, and addition of two numbers.

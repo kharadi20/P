@@ -1,0 +1,241 @@
+# Experiment 4: Create a Web Application using Python on Google App Engine and Launch it using GAE Launcher
+
+## Aim
+To create a web application using Python on Google App Engine and launch it using GAE Launcher.
+
+## Software Requirements
+- Oracle VirtualBox
+- Ubuntu Operating System
+- Python 3
+- Flask
+- Google Cloud CLI
+- Firefox Web Browser
+
+## Theory
+Google App Engine (GAE) is a Platform as a Service (PaaS) provided by Google Cloud. It allows developers to create and deploy web applications without managing servers.
+
+GAE Launcher was the graphical tool used in the older App Engine SDK to create, run and test applications.
+
+## Procedure
+
+### Step 1: Update Ubuntu
+
+Open Terminal in Ubuntu and execute:
+
+```bash
+sudo apt update
+sudo apt upgrade -y
+```
+
+### Step 2: Install Python and Required Packages
+
+```bash
+sudo apt install python3 python3-pip python3-venv -y
+```
+
+Check Python version:
+
+```bash
+python3 --version
+pip3 --version
+```
+
+### Step 3: Create Project Directory
+
+```bash
+mkdir PythonGAE
+cd PythonGAE
+```
+
+### Step 4: Create Virtual Environment
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### Step 5: Create Python Application
+
+Create a file named main.py:
+
+```bash
+nano main.py
+```
+
+Write the following code:
+
+```python
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "<h1>Hello World!</h1><p>Welcome to Google App Engine using Python.</p>"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=8080, debug=True)
+```
+
+Save using:
+
+- CTRL + O
+- Press Enter
+- CTRL + X
+
+### Step 6: Create Requirements File
+
+```bash
+nano requirements.txt
+```
+
+Write:
+
+```text
+Flask==3.1.0
+gunicorn
+```
+
+Save and exit.
+
+### Step 7: Create Configuration File
+
+```bash
+nano app.yaml
+```
+
+Write:
+
+```yaml
+runtime: python312
+```
+
+Save and exit.
+
+### Step 8: Install Flask
+
+```bash
+pip install -r requirements.txt
+```
+
+### Step 9: Run the Application
+
+```bash
+python main.py
+```
+
+Expected output:
+
+```text
+* Serving Flask app 'main'
+* Running on http://127.0.0.1:8080
+* Press CTRL+C to quit
+```
+
+### Step 10: Launch Application in Browser
+
+1. Open Firefox in Ubuntu.
+2. Enter the URL:
+
+```text
+http://127.0.0.1:8080
+```
+
+3. Press Enter.
+
+Expected Output:
+
+```text
+Hello World!
+
+Welcome to Google App Engine using Python.
+```
+
+### Step 11: Install Google Cloud CLI
+
+Install required packages:
+
+```bash
+sudo apt install curl apt-transport-https ca-certificates gnupg -y
+```
+
+Follow the official Linux installation instructions:
+
+https://cloud.google.com/sdk/docs/install
+
+After installation, check:
+
+```bash
+gcloud --version
+```
+
+### Step 12: Initialize Google Cloud
+
+```bash
+gcloud init
+```
+
+1. Login using your Google account.
+2. Select or create a Google Cloud project.
+3. Select the project.
+
+### Step 13: Create App Engine Application
+
+```bash
+gcloud config set project YOUR_PROJECT_ID
+gcloud app create
+```
+
+Replace YOUR_PROJECT_ID with your actual Google Cloud project ID.
+
+Select the required region.
+
+### Step 14: Deploy Application
+
+```bash
+gcloud app deploy
+```
+
+Type Y if confirmation is requested.
+
+### Step 15: Launch Deployed Application
+
+```bash
+gcloud app browse
+```
+
+The deployed application will open in the browser using its Google App Engine URL.
+
+## Important Commands
+
+| Command | Purpose |
+|---|---|
+| sudo apt update | Update package list |
+| python3 --version | Check Python version |
+| mkdir PythonGAE | Create project folder |
+| cd PythonGAE | Open project folder |
+| python3 -m venv venv | Create virtual environment |
+| source venv/bin/activate | Activate environment |
+| nano main.py | Create Python file |
+| pip install -r requirements.txt | Install libraries |
+| python main.py | Run application |
+| gcloud init | Initialize Google Cloud |
+| gcloud app create | Create App Engine app |
+| gcloud app deploy | Deploy application |
+| gcloud app browse | Open deployed application |
+| CTRL + C | Stop application |
+
+## Expected Output
+
+The browser displays:
+
+```text
+Hello World!
+
+Welcome to Google App Engine using Python.
+```
+
+## Result
+
+Successfully created and executed a Python web application using Flask in Ubuntu and configured it for Google App Engine deployment.
+
